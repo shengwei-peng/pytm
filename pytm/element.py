@@ -278,11 +278,14 @@ class Element(BaseModel):
 
     def inside(self, *boundaries: Any) -> bool:
         """Return True if the element resides inside any of the provided boundaries."""
+        if not boundaries or self.inBoundary is None:
+            return False
+        enclosing = (self.inBoundary, *self.inBoundary.parents())
         for boundary in boundaries:
             if inspect.isclass(boundary):
-                if isinstance(self.inBoundary, boundary):
+                if any(isinstance(b, boundary) for b in enclosing):
                     return True
-            elif self.inBoundary is boundary:
+            elif any(b is boundary for b in enclosing):
                 return True
         return False
 
